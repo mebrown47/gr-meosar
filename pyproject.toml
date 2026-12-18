@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gr-meosar"
+version = "0.1.0"
+description = "GNU Radio Out-Of-Tree decoder block for Cospas-Sarsat MEOSAR L-band downlinks"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+dependencies = ["numpy"]
+
+[tool.setuptools.packages.find]
+where = ["python"]
+include = ["gnuradio.meosar*"]
+namespaces = true

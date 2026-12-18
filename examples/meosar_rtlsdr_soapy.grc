@@ -1,0 +1,145 @@
+options:
+  parameters:
+    author: Mike Brown
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: MIT
+    description: Live MEOSAR L-band decoder using GNU Radio 3.10 built-in Soapy RTLSDR Source (Galileo + GLONASS-K)
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: no_gui
+    hier_block_src_path: '.:'
+    id: meosar_rtlsdr_soapy
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: MEOSAR L-Band Decoder (RTL-SDR)
+    window_size: (1280,720)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: '2.56 MS/s avoids RTL-SDR USB drops while covering both SAR bands'
+    value: '2560000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 12]
+    rotation: 0
+    state: enabled
+
+- name: center_freq
+  id: variable
+  parameters:
+    comment: 'Midpoint of Galileo (1544.1 MHz) and GLONASS-K (1544.9 MHz)'
+    value: '1544.5e6'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [320, 12]
+    rotation: 0
+    state: enabled
+
+- name: soapy_rtlsdr_source_0
+  id: soapy_rtlsdr_source
+  parameters:
+    affinity: ''
+    agc: 'False'
+    alias: ''
+    bias: 'False'
+    bufflen: '16384'
+    center_freq: center_freq
+    comment: 'Enable Bias Tee if using an active L-band patch / LNA'
+    dev_args: ''
+    freq_correction: '0'
+    gain: '40'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    type: fc32
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [56, 200]
+    rotation: 0
+    state: enabled
+
+- name: meosar_decoder_0
+  id: meosar_decoder
+  parameters:
+    accepted_only: 'True'
+    affinity: ''
+    alias: ''
+    append_newline: 'False'
+    bands: galileo,glonass
+    center_freq: center_freq
+    chase_L: '10'
+    combine_relays: 'True'
+    comment: 'Switch Output Format to JSON PDU for UDP/ZMQ/File pipelines'
+    dec406_path: ''
+    decode_406: 'True'
+    diag_subthr: 'False'
+    enable_sgb: 'True'
+    fgb_thr_db: '13.0'
+    fgb_threads: '0'
+    lib_path: ''
+    live_mode: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    output_format: text
+    repeat_combine: 'True'
+    samp_rate: samp_rate
+    sgb_threads: '4'
+    stats_interval_s: '60.0'
+    with_llr: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [392, 160]
+    rotation: 0
+    state: enabled
+
+- name: blocks_message_debug_0
+  id: blocks_message_debug
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 'Prints decoded 406 MHz beacons live to console'
+    en_uvec: 'True'
+    log_level: info
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [768, 200]
+    rotation: 0
+    state: enabled
+
+connections:
+- [soapy_rtlsdr_source_0, '0', meosar_decoder_0, '0']
+- [meosar_decoder_0, out, blocks_message_debug_0, print]
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

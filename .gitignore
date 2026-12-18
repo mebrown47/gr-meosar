@@ -1,0 +1,10 @@
+build/
+dist/
+__pycache__/
+*.pyc
+*.pyo
+*.so
+*.dylib
+examples/*.py
+!examples/meosar_file_demo.py
+.pytest_cache/

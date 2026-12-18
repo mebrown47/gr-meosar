@@ -1,0 +1,186 @@
+id: meosar_decoder
+label: MEOSAR L-Band Decoder
+category: '[MEOSAR]'
+flags: [ python ]
+
+parameters:
+-   id: samp_rate
+    label: Sample Rate (Hz)
+    dtype: float
+    default: samp_rate
+
+-   id: center_freq
+    label: Center Frequency (Hz)
+    dtype: float
+    default: 1544.5e6
+
+-   id: bands
+    label: SAR Bands
+    dtype: string
+    default: 'galileo,glonass'
+
+-   id: output_format
+    label: Output Format
+    dtype: enum
+    default: json_pdu
+    options: [json_pdu, pmt_dict, text]
+    option_labels: ['JSON PDU (UDP / ZMQ / File)', 'PMT Dict (GNU Radio Messages)', 'Pretty Text (Message Debug / Console)']
+
+-   id: decode_406
+    label: Decode 406 Fields (dec406)
+    dtype: enum
+    default: 'True'
+    options: ['True', 'False']
+    option_labels: ['Enabled (Country / Protocol / Position)', 'Disabled (Raw Frame Hex Only)']
+
+-   id: accepted_only
+    label: Record Filter
+    dtype: enum
+    default: 'True'
+    options: ['True', 'False']
+    option_labels: ['Accepted Bursts Only', 'All Candidates (Full Telemetry)']
+
+-   id: enable_sgb
+    label: SGB Decoder
+    dtype: enum
+    default: 'True'
+    options: ['True', 'False']
+    option_labels: ['Enabled', 'Disabled (FGB Only)']
+
+-   id: live_mode
+    label: Input Mode
+    dtype: enum
+    default: 'True'
+    options: ['True', 'False']
+    option_labels: ['Live SDR (Non-blocking)', 'File Playback (Back-pressure + Flush)']
+
+-   id: append_newline
+    label: Append Newline (JSON)
+    category: Advanced
+    dtype: enum
+    default: 'False'
+    options: ['False', 'True']
+    option_labels: ['No (UDP Datagrams)', 'Yes (JSONL Files / TCP)']
+    hide: ${ 'none' if output_format == 'json_pdu' else 'all' }
+
+-   id: combine_relays
+    label: Relay Combining
+    category: Advanced
+    dtype: bool
+    default: 'True'
+
+-   id: repeat_combine
+    label: Repeat Combining
+    category: Advanced
+    dtype: bool
+    default: 'True'
+
+-   id: fgb_thr_db
+    label: FGB Threshold (dB)
+    category: Advanced
+    dtype: float
+    default: '13.0'
+
+-   id: chase_L
+    label: Chase-II Order (0-16)
+    category: Advanced
+    dtype: int
+    default: '10'
+
+-   id: with_llr
+    label: Include Soft LLRs
+    category: Advanced
+    dtype: bool
+    default: 'False'
+
+-   id: diag_subthr
+    label: Emit Sub-Threshold Diag
+    category: Advanced
+    dtype: bool
+    default: 'False'
+
+-   id: stats_interval_s
+    label: Stats Interval (s)
+    category: Advanced
+    dtype: float
+    default: '60.0'
+
+-   id: fgb_threads
+    label: FGB Threads (0=Auto)
+    category: Advanced
+    dtype: int
+    default: '0'
+
+-   id: sgb_threads
+    label: SGB Threads
+    category: Advanced
+    dtype: int
+    default: '4'
+
+-   id: lib_path
+    label: libmeosar Path (Optional)
+    category: Advanced
+    dtype: string
+    default: ''
+    hide: part
+
+-   id: dec406_path
+    label: dec406_hex Path (Optional)
+    category: Advanced
+    dtype: string
+    default: ''
+    hide: part
+
+inputs:
+-   domain: stream
+    dtype: complex
+
+outputs:
+-   domain: message
+    id: out
+    optional: true
+-   domain: message
+    id: diag
+    optional: true
+
+templates:
+    imports: from gnuradio import meosar
+    make: |-
+        meosar.meosar_decoder(
+            samp_rate=${samp_rate},
+            center_freq=${center_freq},
+            bands=${bands},
+            output_format=${repr(output_format)},
+            decode_406=${decode_406},
+            accepted_only=${accepted_only},
+            enable_sgb=${enable_sgb},
+            combine_relays=${combine_relays},
+            repeat_combine=${repeat_combine},
+            fgb_thr_db=${fgb_thr_db},
+            chase_L=${chase_L},
+            with_llr=${with_llr},
+            live_mode=${live_mode},
+            append_newline=${append_newline},
+            diag_subthr=${diag_subthr},
+            stats_interval_s=${stats_interval_s},
+            fgb_threads=${fgb_threads},
+            sgb_threads=${sgb_threads},
+            lib_path=${lib_path},
+            dec406_path=${dec406_path},
+        )
+    callbacks:
+    - set_output_format(${repr(output_format)})
+    - set_decode_406(${decode_406})
+
+documentation: |-
+    Cospas-Sarsat MEOSAR L-band downlink decoder (406 MHz FGB and SGB beacons
+    relayed on Galileo 1544.04-1544.16 MHz and GLONASS-K 1544.84-1544.96 MHz).
+
+    Wire any SDR source (SoapySDR, Osmocom, UHD, Pluto, File Source) into the
+    complex IQ input, and connect the 'out' message port to any I/O block:
+      - JSON PDU mode: Socket PDU (UDP/TCP), ZMQ PUB Message Sink, PDU to Tagged Stream -> File Sink
+      - PMT Dict mode: Message Debug, custom Python message blocks
+
+    Connect the optional 'diag' port for periodic stats and sub-threshold candidates.
+
+file_format: 1

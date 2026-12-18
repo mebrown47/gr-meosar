@@ -1,0 +1,16 @@
+gr-meosar
+Copyright (c) 2026 Mike Brown. MIT License (see LICENSE).
+
+Core DSP and Cospas-Sarsat MEOSAR decoder (core/) is an independent clean-room C11
+implementation from the Cospas-Sarsat specifications C/S T.001 (first-generation beacons)
+and C/S T.018 (second-generation beacons), with a clean-room MIT Radix-4/Radix-2 FFT
+(core/fft.c) and zero external DSP library dependencies (links only libm and libc).
+
+third_party/dec406/ is dec406's 406 MHz hex field decoder, included unchanged under the
+MIT License (Copyright (c) 2026 Fabrice Morel; see third_party/dec406/LICENSE and
+third_party/dec406/README.md). It builds into a separate helper executable (dec406_hex)
+used when "Decode 406 Fields (dec406)" is enabled on the GNU Radio block.
+
+Note on GNU Radio runtime: gr-meosar's source code is MIT-licensed. When executed inside
+GNU Radio (GPLv3), GNU Radio's runtime license applies to the combined runtime environment;
+the standalone C11 decoder library (libmeosar) has zero GNU Radio dependencies.
